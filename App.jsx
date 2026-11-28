@@ -87,13 +87,13 @@ useEffect(() => {
   }
 }, [session])
 
-async function loadStudents() {
+  async function loadStudents() {
   try {
     setError('')
     const data = await getStudents()
     setStudents(data)
   } catch {
-    setError('Could not load student records. Please check your Supabase connection.')
+    setError('Could not load student records. Check your Supabase connection.')
   } finally {
     setLoading(false)
   }
@@ -104,63 +104,75 @@ useEffect(() => {
     loadStudents()
   }
 }, [profile])
-    
-    const term = query.toLowerCase()
-    const matchesQuery = [student.name, student.email, student.id, student.department].some(value => (value || '').toLowerCase().includes(term))
-    const matchesFilter = filter === 'All' || student.status === filter
-    return matchesQuery && matchesFilter
-  }), [students, query, filter])
 
-  const activeCount = students.filter(s => s.status === 'Active').length
-  const departments = new Set(students.map(s => s.department)).size
+const filteredStudents = useMemo(() => students.filter(student => {
+  const term = query.toLowerCase()
+  const matchesQuery = [
+    student.name,
+    student.email,
+    student.id,
+    student.department
+  ].some(value => (value || '').toLowerCase().includes(term))
 
-  function openAdd() {
-    setEditingId(null)
-    setForm(emptyForm)
-    setModalOpen(true)
-  }
+  const matchesFilter = filter === 'All' || student.status === filter
 
-  function openEdit(student) {
-    setEditingId(student.id)
-    setForm({ ...student })
-    setModalOpen(true)
-  }
+  return matchesQuery && matchesFilter
+}), [students, query, filter])
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    setSaving(true)
-    try {
-      if (editingId) {
-        await updateStudent(editingId, form)
-        setNotice('Student record updated successfully.')
-      } else {
-        const id = `STU${String(Date.now()).slice(-5)}`
-        await createStudent({ ...form, id })
-        setNotice('New student added successfully.')
-      }
-      setModalOpen(false)
-      await loadStudents()
-    } catch {
-      setNotice('Something went wrong. Please check that the API server is running.')
-    } finally {
-      setSaving(false)
-      setTimeout(() => setNotice(''), 3500)
+const activeCount = students.filter(s => s.status === 'Active').length
+const departments = new Set(students.map(s => s.department)).size
+
+function openAdd() {
+  setEditingId(null)
+  setForm(emptyForm)
+  setModalOpen(true)
+}
+
+function openEdit(student) {
+  setEditingId(student.id)
+  setForm({ ...student })
+  setModalOpen(true)
+}
+
+async function handleSubmit(event) {
+  event.preventDefault()
+  setSaving(true)
+
+  try {
+    if (editingId) {
+      await updateStudent(editingId, form)
+      setNotice('Student record updated successfully.')
+    } else {
+      const id = `STU${String(Date.now()).slice(-5)}`
+      await createStudent({ ...form, id })
+      setNotice('New student added successfully.')
     }
-  }
 
-  async function handleDelete(student) {
-    if (!window.confirm(`Delete ${student.name}'s record? This cannot be undone.`)) return
-    try {
-      await deleteStudent(student.id)
-      setStudents(current => current.filter(item => item.id !== student.id))
-      setNotice('Student record deleted.')
-    } catch {
-      setNotice('Could not delete this record. Check the API server.')
-    }
+    setModalOpen(false)
+    await loadStudents()
+  } catch {
+    setNotice('Could not save student. Check your Supabase connection.')
+  } finally {
+    setSaving(false)
     setTimeout(() => setNotice(''), 3500)
   }
+}
 
-    if (authLoading || (session && profileLoading)) {
+async function handleDelete(student) {
+  if (!window.confirm(`Delete ${student.name}'s record? This cannot be undone.`)) return
+
+  try {
+    await deleteStudent(student.id)
+    setStudents(current => current.filter(item => item.id !== student.id))
+    setNotice('Student record deleted.')
+  } catch {
+    setNotice('Could not delete this student record.')
+  }
+
+  setTimeout(() => setNotice(''), 3500)
+}
+
+if (authLoading || (session && profileLoading)) {
   return <main style={{ padding: 40, textAlign: 'center' }}>
     Checking your account...
   </main>
@@ -181,6 +193,9 @@ if (!profile || profile.role !== 'admin') {
     </main>
   )
 }
+
+return (
+  <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         return (
         <div className="app-shell">
