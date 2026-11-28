@@ -105,8 +105,6 @@ useEffect(() => {
   }
 }, [profile])
     
-      
-   const filteredStudentsdStudents = useMemo(() => students.filter(student => {
     const term = query.toLowerCase()
     const matchesQuery = [student.name, student.email, student.id, student.department].some(value => (value || '').toLowerCase().includes(term))
     const matchesFilter = filter === 'All' || student.status === filter
