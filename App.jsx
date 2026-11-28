@@ -193,9 +193,7 @@ if (!profile || profile.role !== 'admin') {
     </main>
   )
 }
-
-return (
-  <div className="app-shell">
+  
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         return (
         <div className="app-shell">
