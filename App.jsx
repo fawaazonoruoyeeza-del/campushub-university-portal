@@ -31,7 +31,7 @@ const [profile, setProfile] = useState(null)
 const [authLoading, setAuthLoading] = useState(true)
 const [profileLoading, setProfileLoading] = useState(false)
 
-  async function loadStudents() {
+  
 useEffect(() => {
   let mounted = true
 
