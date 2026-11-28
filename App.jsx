@@ -5,6 +5,8 @@ import {
   Menu, ArrowUpRight, UserRound, CheckCircle2, Clock3, AlertCircle
 } from 'lucide-react'
 import { getStudents, createStudent, updateStudent, deleteStudent } from './api'
+import Auth from './Auth'
+import { supabase } from './supabase'
 
 const emptyForm = { name: '', email: '', department: 'Computer Science', level: '100 Level', phone: '', status: 'Active' }
 
