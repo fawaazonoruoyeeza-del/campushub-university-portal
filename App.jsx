@@ -98,7 +98,11 @@ useEffect(() => {
     }
   }
 
-  useEffect(() => { loadStudents() }, [])
+  useEffect(() => {
+  if (profile?.role === 'admin') {
+    loadStudents()
+  }
+}, [profile])
 
   const filteredStudents = useMemo(() => students.filter(student => {
     const term = query.toLowerCase()
