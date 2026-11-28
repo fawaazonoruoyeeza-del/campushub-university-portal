@@ -32,6 +32,61 @@ const [authLoading, setAuthLoading] = useState(true)
 const [profileLoading, setProfileLoading] = useState(false)
 
   async function loadStudents() {
+    useEffect(() => {
+  let mounted = true
+
+  async function checkSession() {
+    const { data } = await supabase.auth.getSession()
+
+    if (mounted) {
+      setSession(data.session)
+      setAuthLoading(false)
+    }
+  }
+
+  checkSession()
+
+  const { data: { subscription } } =
+    supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+    })
+
+  return () => {
+    mounted = false
+    subscription.unsubscribe()
+  }
+}, [])
+
+useEffect(() => {
+  let active = true
+
+  async function loadProfile() {
+    if (!session?.user) {
+      setProfile(null)
+      setProfileLoading(false)
+      return
+    }
+
+    setProfileLoading(true)
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('full_name, role')
+      .eq('id', session.user.id)
+      .single()
+
+    if (active) {
+      setProfile(error ? null : data)
+      setProfileLoading(false)
+    }
+  }
+
+  loadProfile()
+
+  return () => {
+    active = false
+  }
+}, [session])
     try {
       setError('')
       const data = await getStudents()
