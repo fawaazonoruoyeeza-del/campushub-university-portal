@@ -26,6 +26,10 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [session, setSession] = useState(null)
+const [profile, setProfile] = useState(null)
+const [authLoading, setAuthLoading] = useState(true)
+const [profileLoading, setProfileLoading] = useState(false)
 
   async function loadStudents() {
     try {
