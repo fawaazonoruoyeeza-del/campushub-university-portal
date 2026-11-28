@@ -1,33 +1,60 @@
-const API_URL = 'http://localhost:3001/students'
+import { supabase } from './supabase'
 
-// These functions communicate with the JSON Server REST API.
 export async function getStudents() {
-  const response = await fetch(API_URL)
-  if (!response.ok) throw new Error('Could not load student records.')
-  return response.json()
+  const { data, error } = await supabase
+    .from('students')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+
+  return data.map(student => ({
+    id: student.matric_number,
+    name: student.full_name,
+    email: student.email || '',
+    department: 'Computer Science',
+    level: student.level || '100 Level',
+    status: 'Active'
+  }))
 }
 
 export async function createStudent(student) {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(student)
-  })
-  if (!response.ok) throw new Error('Could not add the student.')
-  return response.json()
+  const { data, error } = await supabase
+    .from('students')
+    .insert({
+      matric_number: student.id,
+      full_name: student.name,
+      email: student.email || null,
+      level: student.level
+    })
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
 }
 
 export async function updateStudent(id, student) {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(student)
-  })
-  if (!response.ok) throw new Error('Could not update the student.')
-  return response.json()
+  const { data, error } = await supabase
+    .from('students')
+    .update({
+      full_name: student.name,
+      email: student.email || null,
+      level: student.level
+    })
+    .eq('matric_number', id)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data
 }
 
 export async function deleteStudent(id) {
-  const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' })
-  if (!response.ok) throw new Error('Could not delete the student.')
+  const { error } = await supabase
+    .from('students')
+    .delete()
+    .eq('matric_number', id)
+
+  if (error) throw error
 }
