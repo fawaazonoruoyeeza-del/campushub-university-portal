@@ -32,12 +32,11 @@ const [authLoading, setAuthLoading] = useState(true)
 const [profileLoading, setProfileLoading] = useState(false)
 
   async function loadStudents() {
-    useEffect(() => {
+useEffect(() => {
   let mounted = true
 
   async function checkSession() {
     const { data } = await supabase.auth.getSession()
-
     if (mounted) {
       setSession(data.session)
       setAuthLoading(false)
@@ -87,24 +86,27 @@ useEffect(() => {
     active = false
   }
 }, [session])
-    try {
-      setError('')
-      const data = await getStudents()
-      setStudents(data)
-    } catch {
-      setError('The API could not be reached. Start the JSON Server in a second terminal using: npm run server')
-    } finally {
-      setLoading(false)
-    }
-  }
 
-  useEffect(() => {
+async function loadStudents() {
+  try {
+    setError('')
+    const data = await getStudents()
+    setStudents(data)
+  } catch {
+    setError('Could not load student records. Please check your Supabase connection.')
+  } finally {
+    setLoading(false)
+  }
+}
+
+useEffect(() => {
   if (profile?.role === 'admin') {
     loadStudents()
   }
 }, [profile])
-
-  const filteredStudents = useMemo(() => students.filter(student => {
+    
+      
+   const filteredStudentsdStudents = useMemo(() => students.filter(student => {
     const term = query.toLowerCase()
     const matchesQuery = [student.name, student.email, student.id, student.department].some(value => (value || '').toLowerCase().includes(term))
     const matchesFilter = filter === 'All' || student.status === filter
