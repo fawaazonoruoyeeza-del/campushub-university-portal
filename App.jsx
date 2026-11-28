@@ -161,8 +161,7 @@ useEffect(() => {
   }
 
   return (
-    <div className="app-shell">
-      if (authLoading || (session && profileLoading)) {
+    if (authLoading || (session && profileLoading)) {
   return <main style={{ padding: 40, textAlign: 'center' }}>
     Checking your account...
   </main>
@@ -182,7 +181,7 @@ if (!profile || profile.role !== 'admin') {
       </button>
     </main>
   )
-      }
+}
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
         <div className="brand"><div className="brand-mark"><GraduationCap size={23} /></div><span>Campus<span className="brand-light">Hub</span></span></div>
         <div className="workspace-label">WORKSPACE</div>
