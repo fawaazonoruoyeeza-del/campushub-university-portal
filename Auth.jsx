@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react'
 import { GraduationCap, LockKeyhole, Mail } from 'lucide-react'
 import { supabase } from './supabase'
 
-export default function Auth() {
+export default function Auth({ initialMode = 'login' }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [mode, setMode] = useState('login')
+  const [mode, setMode] = useState(initialMode)
 
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
@@ -40,9 +40,10 @@ export default function Auth() {
       } else if (mode === 'update') {
         const { error } = await supabase.auth.updateUser({ password })
         if (error) throw error
-        setMessage('Password updated successfully. You can now sign in.')
-        setPassword('')
-        setMode('login')
+        await supabase.auth.signOut()
+setMessage('Password updated successfully. You can now sign in.')
+setPassword('')
+setMode('login')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
