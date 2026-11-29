@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import {
+  useState, useEffect,
   GraduationCap, LayoutDashboard, Users, Search, Plus,
   Pencil, Trash2, LogOut, X, BookOpen, RefreshCw
 } from 'lucide-react'
@@ -31,6 +32,10 @@ const buttonStyle = {
 export default function App() {
   const [user, setUser] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
+  const [passwordRecovery, setPasswordRecovery] = useState(
+  () => window.location.hash.includes('type=recovery') ||
+    new URLSearchParams(window.location.search).get('type') === 'recovery'
+)
   const [students, setStudents] = useState([])
   const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState('')
@@ -49,9 +54,13 @@ export default function App() {
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-    })
+    } = supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    setPasswordRecovery(true)
+  }
+
+  setUser(session?.user ?? null)
+})
 
     return () => subscription.unsubscribe()
   }, [])
@@ -168,7 +177,9 @@ export default function App() {
     )
   }
 
-  if (!user) return <Auth />
+  if (!user || passwordRecovery) {
+  return <Auth initialMode={passwordRecovery ? 'update' : 'login'} />
+  }
 
   return (
     <div style={pageStyle}>
