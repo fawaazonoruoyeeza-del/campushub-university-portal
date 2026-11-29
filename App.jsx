@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react'
 import {
-  useState, useEffect,
   GraduationCap, LayoutDashboard, Users, Search, Plus,
   Pencil, Trash2, LogOut, X, BookOpen, RefreshCw
 } from 'lucide-react'
