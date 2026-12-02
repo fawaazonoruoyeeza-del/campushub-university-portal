@@ -177,8 +177,12 @@ export default function App() {
   }
 
   if (!user || passwordRecovery) {
-  return <Auth initialMode={passwordRecovery ? 'update' : 'login'} />
-  }
+  return (
+  <Auth
+    key={passwordRecovery ? 'recovery' : 'login'}
+    initialMode={passwordRecovery ? 'update' : 'login'}
+  />
+)
 
   return (
     <div style={pageStyle}>
