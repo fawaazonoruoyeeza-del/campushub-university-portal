@@ -41,6 +41,7 @@ export default function Auth({ initialMode = 'login' }) {
         const { error } = await supabase.auth.updateUser({ password })
         if (error) throw error
         await supabase.auth.signOut()
+window.location.replace(window.location.pathname)
 setMessage('Password updated successfully. You can now sign in.')
 setPassword('')
 setMode('login')
@@ -79,8 +80,9 @@ setMode('login')
               : 'Sign in with your authorised administrator account.'}
         </p>
 
-        <label>Email address</label>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid #dce1ea', borderRadius: 10, padding: '0 12px', margin: '8px 0 18px' }}>
+        {mode !== 'update' && (
+  <>
+    <label>Email address</label>        <div style={{ display: 'flex', alignItems: 'center', gap: 10, border: '1px solid #dce1ea', borderRadius: 10, padding: '0 12px', margin: '8px 0 18px' }}>
           <Mail size={17} />
           <input
             type="email"
@@ -91,7 +93,8 @@ setMode('login')
             style={{ width: '100%', padding: 13, border: 0, outline: 0 }}
           />
         </div>
-
+  </>
+)}
         {mode !== 'forgot' && (
           <>
             <label>{mode === 'update' ? 'New password' : 'Password'}</label>
